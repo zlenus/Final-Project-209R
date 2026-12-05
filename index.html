@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How Wildfires Affect Insurance Premiums and Their Renewal Rates</title>
-  <meta name="description" content="An interactive map of California wildfires, homeowner insurance premiums and non-renewals by ZIP code.">
+  <meta name="description" content="An interactive map of California wildfires, homeowner insurance non-renewals by ZIP code.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -13,9 +13,6 @@
 </head>
 <body>
 
-  <p class="status">
-    Prototype for course feedback. Map values marked “placeholder” are synthetic stand-ins; the twelve ZIPs in the chart below use CDI figures.
-  </p>
 
   <header class="masthead">
     <h1>How wildfires affect insurance premiums and their renewal rates</h1>
@@ -42,7 +39,7 @@
           <legend>Show on the map</legend>
           <div class="segmented" role="radiogroup">
             <label><input type="radio" name="layer" value="fires" checked><span>Fire perimeters</span></label>
-            <label><input type="radio" name="layer" value="premium"><span>Avg. premium</span></label>
+            <label><input type="radio" name="layer" value="change"><span>Change vs. 2015–17</span></label>
             <label><input type="radio" name="layer" value="nonrenewal"><span>Not renewed</span></label>
           </div>
           <p class="hint">Fires from 2015 to the selected year, with that year’s fires brightest.</p>
@@ -148,7 +145,12 @@
         <p>
           ZIP boundaries are 2010 Census ZCTAs, simplified for the web. Fire perimeters come from CAL FIRE’s
           <a href="https://catalog.data.gov/dataset/california-fire-perimeters-all">California Fire Perimeters</a>
-          dataset, filtered to fires of 100+ acres from 2015 to 2023. Premium and non-renewal figures come from the
+          dataset, filtered to fires of 100+ acres from 2015 to 2023. ZIP-level non-renewals come from CDI’s two “New, Renewed and Non-Renewed by ZIP” spreadsheets
+          (2015–2019 from the 2015–2021 release, 2020–2023 from the 2020–2023 release). The non-renewal rate is
+          non-renewed policies divided by policies up for renewal (renewed + non-renewed), and counts both
+          homeowner- and insurer-initiated non-renewals, because the newer file does not separate them. ZIPs with
+          fewer than 50 policies up for renewal in a year are shown as “No data.” “Change vs. 2015–17” compares each
+          year with the ZIP’s own 2015–17 average. Statewide premiums and policy counts come from the
           California Department of Insurance’s
           <a href="https://www.insurance.ca.gov/01-consumers/200-wrr/DataAnalysisOnWildfiresAndInsurance.cfm">wildfire and insurance data</a>
           and <a href="https://www.insurance.ca.gov/0400-news/0200-studies-reports/0250-homeowners-study/#A">homeowners study</a>.

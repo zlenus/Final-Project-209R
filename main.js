@@ -12,6 +12,9 @@
 
   const scales = {
     premium: d3.scaleSequential(d3.interpolateLab("#e3e7f4", "#1c2766")).domain([800, 2600]).clamp(true),
+    // change in non-renewal rate vs. the ZIP's own 2015–17 average, in percentage points
+    change: d3.scaleDiverging(d3.piecewise(d3.interpolateLab, ["#7f909b", "#f3f5f4", "#9cc5c0", "#2f7f86", "#0d3b4a"]))
+      .domain([-10, 0, 25]).clamp(true),
     nonrenewal: d3.scaleSequential(d3.piecewise(d3.interpolateLab, ["#eef4f2", "#9cc5c0", "#2f7f86", "#0d3b4a"])).domain([0, 40]).clamp(true)
   };
   const fmt$ = d => d == null || isNaN(d) ? "No data" : "$" + d3.format(",")(Math.round(d));
@@ -43,7 +46,13 @@
     if (!stats.has(z)) stats.set(z, { county: r.county, years: new Map() });
     stats.get(z).years.set(+r.year, r);
   }
-  const stateAvg = new Map(statewide.premiums.map(d => [d.year, d.value]));
+  // each ZIP's pre-fire-era baseline (mean 2015–17 rate), and the statewide rate per year
+  for (const info of stats.values()) {
+    const b = [2015, 2016, 2017].map(y => info.years.get(y)?.nonrenewal_rate).filter(v => v != null);
+    info.baseline = b.length ? d3.mean(b) : null;
+  }
+  const stateRate = new Map(d3.rollups(statsRows, v => 100 * d3.sum(v, r => r.nr) / d3.sum(v, r => r.expiring), r => r.year));
+  const fmtPts = d => d == null || isNaN(d) ? "No data" : (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d).toFixed(1) + " pts";
   const zipById = new Map(zips.map(f => [f.properties.zip, f]));
 
   // ---------- map ----------
@@ -78,7 +87,11 @@
     .attr("class", "fire").attr("d", path);
 
   const zoom = d3.zoom().scaleExtent([1, 14]).translateExtent([[0, 0], [W, H]])
-    .on("zoom", e => root.attr("transform", e.transform));
+    .on("zoom", e => {
+      root.attr("transform", e.transform);
+      // keep hatch stripes the same on-screen width at any zoom level
+      hatch.attr("patternTransform", `rotate(45) scale(${1 / e.transform.k})`);
+    });
   svg.call(zoom);
   d3.select("#reset-view").on("click", () => svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity));
 
@@ -93,7 +106,11 @@
   function value(zip, year, layer) {
     const r = stats.get(zip)?.years.get(year);
     if (!r) return null;
-    return layer === "premium" ? r.avg_premium : r.nonrenewal_rate;
+    if (layer === "change") {
+      const b = stats.get(zip).baseline;
+      return r.nonrenewal_rate == null || b == null ? null : r.nonrenewal_rate - b;
+    }
+    return r.nonrenewal_rate;
   }
 
   function render(animate = true) {
@@ -107,7 +124,7 @@
     (t ? zipPaths.transition(t) : zipPaths).attr("fill", fill);
 
     const isNow = d => d.properties.year === year;
-    const onColor = layer !== "fires";   // premium / non-renewal layers
+    const onColor = layer !== "fires";   // change / non-renewal layers
     firePaths
       .attr("display", d => d.properties.year <= year ? null : "none")
       // past fires: solid soft fill on the fire layer, hatched scar on the color layers
@@ -159,7 +176,7 @@
       return;
     }
     const s = scales[state.layer];
-    const [d0, d1] = s.domain();
+    const dom = s.domain(), d0 = dom[0], d1 = dom[dom.length - 1];
     const svgL = el.append("svg").attr("viewBox", `0 0 ${w} 90`).attr("width", w).style("max-width", "100%");
     // fire key under the color ramp
     [[`Burned in ${state.year}`, "#c2410c", 0.35, "#7c2d12"],
@@ -175,14 +192,14 @@
     lp.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.12);
     lp.append("line").attr("y2", 4).attr("stroke", "#c2410c").attr("stroke-width", 1.2).attr("stroke-opacity", 0.65);
     svgL.append("text").attr("class", "legend-title").attr("y", 13)
-      .text(state.layer === "premium" ? `Average annual premium, ${state.year}` : `Policies not renewed, ${state.year}`);
+      .text(state.layer === "change" ? `Change in non-renewals vs. 2015–17, ${state.year}` : `Policies not renewed, ${state.year}`);
     const id = "grad-" + state.layer;
     const grad = svgL.append("defs").append("linearGradient").attr("id", id);
     d3.range(0, 1.01, 0.1).forEach(t => grad.append("stop").attr("offset", t).attr("stop-color", s(d0 + t * (d1 - d0))));
     svgL.append("rect").attr("x", 0).attr("y", 22).attr("width", w - 70).attr("height", 12).attr("fill", `url(#${id})`);
     const x = d3.scaleLinear().domain([d0, d1]).range([0, w - 70]);
     svgL.append("g").attr("transform", "translate(0,36)")
-      .call(d3.axisBottom(x).ticks(4).tickSize(4).tickFormat(state.layer === "premium" ? d => "$" + d3.format(",")(d) : d => d + "%"))
+      .call(d3.axisBottom(x).ticks(4).tickSize(4).tickFormat(state.layer === "change" ? d => (d > 0 ? "+" : "") + d + " pts" : d => d + "%"))
       .call(a => a.select(".domain").remove());
     svgL.append("rect").attr("x", w - 58).attr("y", 22).attr("width", 12).attr("height", 12).attr("fill", EMPTY);
     svgL.append("text").attr("x", w - 42).attr("y", 32).text("No data");
@@ -196,16 +213,15 @@
     const z = d.properties.zip;
     const info = stats.get(z);
     const r = info?.years.get(state.year);
-    const avg = stateAvg.get(state.year);
     tip.attr("hidden", null).html(`
       <h3>${z}${info?.county ? `, ${info.county} County` : ""}</h3>
       <dl>
-        <dt>Avg. premium (${state.year})</dt><dd>${fmt$(r?.avg_premium)}</dd>
-        <dt>State average</dt><dd>${fmt$(avg)}</dd>
-        <dt>Not renewed</dt><dd>${fmtPct(r?.nonrenewal_rate)}</dd>
+        <dt>Not renewed (${state.year})</dt><dd>${fmtPct(r?.nonrenewal_rate)}</dd>
+        <dt>State rate</dt><dd>${fmtPct(stateRate.get(state.year))}</dd>
+        <dt>vs. 2015–17 here</dt><dd>${fmtPts(value(z, state.year, "change"))}</dd>
+        <dt>Policies up for renewal</dt><dd>${r?.expiring != null ? d3.format(",")(r.expiring) : "No data"}</dd>
       </dl>
-      <svg class="spark" viewBox="0 0 230 44" width="100%"></svg>
-      ${r?.source === "placeholder" ? '<span class="flag">Placeholder value</span>' : ""}`);
+      <svg class="spark" viewBox="0 0 230 44" width="100%"></svg>`);
     if (info) sparkline(tip.select(".spark"), info);
     const [px, py] = d3.pointer(event, wrap);
     const tw = 250, th = tip.node().offsetHeight;
@@ -237,22 +253,19 @@
     el.append("p").attr("class", "sub").text(info?.county ? `${info.county} County` : "County unknown");
 
     if (!info) {
-      el.append("p").attr("class", "hint").text("No premium or renewal data for this ZIP yet.");
+      el.append("p").attr("class", "hint").text("CDI reports no renewal data for this ZIP.");
     } else {
       const r = info.years.get(state.year);
-      const avg = stateAvg.get(state.year);
-      const diff = r?.avg_premium && avg ? (r.avg_premium / avg - 1) * 100 : null;
-      el.append("p").html(`In ${state.year}, the average premium here was <strong>${fmt$(r?.avg_premium)}</strong>` +
-        (diff != null ? `, ${Math.abs(diff).toFixed(0)}% ${diff >= 0 ? "above" : "below"} the state average` : "") +
-        `, and <strong>${fmtPct(r?.nonrenewal_rate)}</strong> of policies were not renewed.`);
-      if ([...info.years.values()].some(d => d.source === "placeholder"))
-        el.append("span").attr("class", "flag").text("Includes placeholder years");
+      const ch = value(z, state.year, "change");
+      el.append("p").html(r?.nonrenewal_rate == null
+        ? `Too few policies here in ${state.year} for a reliable rate.`
+        : `In ${state.year}, <strong>${fmtPct(r.nonrenewal_rate)}</strong> of policies up for renewal here were not renewed ` +
+          `(state: ${fmtPct(stateRate.get(state.year))})` +
+          (ch != null ? `, <strong>${fmtPts(ch)}</strong> compared with this ZIP’s 2015–17 average.` : "."));
 
-      el.append("h4").text("Non-renewal rate, 2015–2023");
-      lineChart(el, YEARS.map(y => ({ x: y, v: info.years.get(y)?.nonrenewal_rate })), null, "#1f6f78", d => d + "%");
-      el.append("h4").text("Average premium vs. state average");
-      lineChart(el, YEARS.map(y => ({ x: y, v: info.years.get(y)?.avg_premium })),
-        YEARS.map(y => ({ x: y, v: stateAvg.get(y) })), "#2f3e8f", d => d === 0 ? "$0" : "$" + d3.format(",")(d));
+      el.append("h4").text("Non-renewal rate vs. state rate, 2015–2023");
+      lineChart(el, YEARS.map(y => ({ x: y, v: info.years.get(y)?.nonrenewal_rate })),
+        YEARS.map(y => ({ x: y, v: stateRate.get(y) })), "#1f6f78", d => d + "%");
     }
 
     el.append("h4").text("Fires that reached or came near this ZIP, 2015–2023");
@@ -323,10 +336,10 @@
   slider.addEventListener("input", () => { stopPlay(); setYear(+slider.value); });
   playBtn.addEventListener("click", () => {
     if (playTimer) return stopPlay();
-    // in "fires" view, switch to non-renewals so the reader sees drops follow the fires
+    // in "fires" view, switch to the change layer so the reader sees drops follow the fires
     if (state.layer === "fires") {
-      state.layer = "nonrenewal";
-      document.querySelector('input[name="layer"][value="nonrenewal"]').checked = true;
+      state.layer = "change";
+      document.querySelector('input[name="layer"][value="change"]').checked = true;
     }
     playBtn.textContent = "❚❚ Pause";
     setYear(2015, false);
