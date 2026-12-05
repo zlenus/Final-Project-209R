@@ -22,14 +22,17 @@
 
   const state = { layer: "fires", year: 2023, selected: null };
   let lastFireYear = 2023;
+  let showBurned = false;   // outline ZIPs a fire burned into, from the callout button
 
   // ---------- load ----------
-  const [zipTopo, countyTopo, statsRows, statewide, fireTopo] = await Promise.all([
+  const [zipTopo, countyTopo, statsRows, statewide, fireTopo, burnedZips] = await Promise.all([
     d3.json("data/ca_zips.topo.json"),
     d3.json("data/ca_counties.topo.json"),
     d3.csv("data/zip_stats.csv", d3.autoType),
     d3.json("data/statewide.json"),
-    d3.json("data/fire_perimeters.topo.json").catch(() => null)
+    d3.json("data/fire_perimeters.topo.json").catch(() => null),
+    // {zip: {year: share of ZIP area burned}} from scripts/find_burned_zips.mjs
+    d3.json("data/burned_zips.json").catch(() => ({}))
   ]);
   document.getElementById("map-loading").remove();
 
@@ -147,7 +150,11 @@
 
     zipPaths.classed("is-selected", d => d.properties.zip === state.selected);
     zipPaths.filter(".is-selected").raise();
+    zipPaths.classed("is-burned", d => showBurned && burnedBy(d.properties.zip, year));
+    if (showBurned) zipPaths.filter(".is-burned").raise();
+    zipPaths.filter(".is-selected").raise();
     drawLegend();
+    drawFinding();
     if (state.selected) drawDetail(state.selected);
 
   }
@@ -203,6 +210,78 @@
       .call(a => a.select(".domain").remove());
     svgL.append("rect").attr("x", w - 58).attr("y", 22).attr("width", 12).attr("height", 12).attr("fill", EMPTY);
     svgL.append("text").attr("x", w - 42).attr("y", 32).text("No data");
+  }
+
+  // ---------- key finding callout ----------
+  // did a fire burn into this ZIP in 2015..year?
+  function burnedBy(zip, year) {
+    const b = burnedZips[zip];
+    return !!b && Object.keys(b).some(y => +y <= year);
+  }
+  // burned-vs-not comparison for every year (computed once): "burned" = a fire reached the ZIP in 2015..that year
+  const zipOf = r => String(r.zip).padStart(5, "0");
+  const gapByYear = YEARS.map(year => {
+    const rows = statsRows.filter(r => r.year === year && r.nonrenewal_rate != null);
+    const isB = r => burnedBy(zipOf(r), year);
+    const burned = rows.filter(isB), other = rows.filter(r => !isB(r));
+    const top = rows.slice().sort((a, b) => b.nonrenewal_rate - a.nonrenewal_rate).slice(0, 50);
+    return {
+      year, n: burned.length,
+      burned: burned.length ? d3.mean(burned, r => r.nonrenewal_rate) : null,
+      other: d3.mean(other, r => r.nonrenewal_rate),
+      share: burned.length / rows.length,
+      topShare: top.filter(isB).length / top.length
+    };
+  });
+
+  function drawFinding() {
+    const g0 = gapByYear.find(g => g.year === state.year);
+    const el = d3.select("#finding").html("");
+    if (!g0) return;
+    const pct = v => v.toFixed(1) + "%";
+    const gap = g0.burned == null ? 0 : g0.burned - g0.other;
+    el.append("p").attr("class", "finding-kicker").text("Burned vs. unburned ZIPs");
+    if (g0.burned == null || g0.n < 30) {
+      el.append("p").text(`In ${g0.year}, too few ZIPs had burned yet to compare.`);
+    } else if (gap < 0.5) {
+      el.append("p").html(`In ${g0.year}, ZIPs a fire had reached since 2015 had about the same non-renewal rate as others ` +
+        `(<strong class="ember">${pct(g0.burned)}</strong> vs. <strong>${pct(g0.other)}</strong>).` +
+        (g0.year < 2019 ? " That changes after the 2018 Camp Fire." : ""));
+    } else {
+      el.append("p").html(`In ${g0.year}, ZIPs a fire had reached since 2015 averaged <strong class="ember">${pct(g0.burned)}</strong> ` +
+        `non-renewals vs. <strong>${pct(g0.other)}</strong> elsewhere. They were ${Math.round(g0.share * 100)}% of ZIPs but ` +
+        `<strong class="ember">${Math.round(g0.topShare * 100)}%</strong> of the 50 worst.`);
+    }
+
+    // two-line chart, all years, current year marked
+    const w = 270, h = 92, m = { t: 8, r: 64, b: 18, l: 30 };
+    const svgF = el.append("svg").attr("viewBox", `0 0 ${w} ${h}`).attr("width", w).style("max-width", "100%")
+      .attr("role", "img").attr("aria-label", "Average non-renewal rate in burned vs. unburned ZIPs, 2015 to 2023");
+    const pts = gapByYear.filter(g => g.burned != null && g.n >= 30);
+    const x = d3.scaleLinear().domain([2015, 2023]).range([m.l, w - m.r]);
+    const y = d3.scaleLinear().domain([8, Math.max(15, d3.max(pts, g => g.burned))]).nice().range([h - m.b, m.t]);
+    svgF.append("g").attr("transform", `translate(0,${h - m.b})`)
+      .call(d3.axisBottom(x).tickValues([2015, 2019, 2023]).tickFormat(d3.format("d")).tickSize(3))
+      .call(a => a.select(".domain").attr("stroke", "#cfd6d8"));
+    svgF.append("g").attr("transform", `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(3).tickFormat(d => d + "%").tickSize(3)).call(a => a.select(".domain").remove());
+    svgF.append("line").attr("x1", x(state.year)).attr("x2", x(state.year)).attr("y1", m.t).attr("y2", h - m.b)
+      .attr("stroke", "#1d2b33").attr("stroke-dasharray", "2 2");
+    [["burned", "#c2410c", "Burned"], ["other", "#7f909b", "Not burned"]].forEach(([k, c, label]) => {
+      const data = k === "burned" ? pts : gapByYear;
+      svgF.append("path").datum(data).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2)
+        .attr("d", d3.line().x(g => x(g.year)).y(g => y(g[k])));
+      const cur = data.find(g => g.year === state.year);
+      if (cur) svgF.append("circle").attr("cx", x(cur.year)).attr("cy", y(cur[k])).attr("r", 3).attr("fill", c);
+      const last = data[data.length - 1];
+      svgF.append("text").attr("class", "series").attr("fill", c).style("fill", c)
+        .attr("x", x(last.year) + 5).attr("y", y(last[k]) + (k === "burned" ? -2 : 9)).text(label);
+    });
+
+    el.append("button").attr("type", "button").attr("class", "link-btn")
+      .attr("aria-pressed", showBurned)
+      .text(showBurned ? "Hide burned ZIPs" : "Outline burned ZIPs on the map")
+      .on("click", () => { showBurned = !showBurned; render(false); });
   }
 
   // ---------- tooltip ----------
@@ -326,6 +405,7 @@
   function setYear(y, animate = true) {
     state.year = y;
     slider.value = y;
+    paintSlider();
     yearOut.textContent = y;
     render(animate);
   }
@@ -333,6 +413,12 @@
     clearInterval(playTimer); playTimer = null;
     playBtn.textContent = "▶ Play";
   }
+  // fill the track up to the thumb (custom slider styling, same in every browser)
+  function paintSlider() {
+    const pct = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.setProperty("--pct", pct + "%");
+  }
+  paintSlider();
   slider.addEventListener("input", () => { stopPlay(); setYear(+slider.value); });
   playBtn.addEventListener("click", () => {
     if (playTimer) return stopPlay();

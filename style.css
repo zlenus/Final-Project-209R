@@ -175,7 +175,39 @@ button:hover { background: var(--ink); color: #fff; }
   border: 1.5px solid var(--ink); border-radius: 3px; background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
-.year-control input[type="range"] { flex: 1; accent-color: var(--ember); min-width: 0; }
+/* year slider: drawn by hand so Safari, Chrome and Firefox match */
+.year-control input[type="range"] {
+  flex: 1; min-width: 0; height: 28px; margin: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none; --pct: 100%;
+}
+.year-control input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 3px;
+  background: linear-gradient(to right, var(--ember) var(--pct), #dde2e1 var(--pct));
+}
+.year-control input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #dde2e1; }
+.year-control input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--ember); }
+.year-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -6px;
+  border-radius: 50%; background: var(--ember); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ember);
+}
+.year-control input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; background: var(--ember);
+  border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ember);
+}
+.year-control input[type="range"]:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+
+/* key-finding callout under the legend */
+.finding { margin-top: 1rem; padding: .8rem .9rem; border-left: 3px solid var(--ember); background: #faf3ef; }
+.finding:empty { display: none; }
+.finding p { margin: 0 0 .5rem; font-size: .9rem; line-height: 1.45; }
+.finding .finding-kicker { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ember); margin-bottom: .3rem; }
+.finding .ember { color: var(--ember); }
+.finding svg text { font-size: 11px; fill: var(--muted); }
+.finding svg .val { fill: var(--ink); font-weight: 600; }
+.link-btn { display: block; margin-top: .3rem; border: 0; background: none; padding: 0; color: var(--ember); font-weight: 600; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.link-btn:hover { background: none; color: var(--ink); }
+/* burned-ZIP outlines toggled from the callout */
+.zip.is-burned { stroke: #7c2d12; stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
 .year-control output { font-weight: 700; font-variant-numeric: tabular-nums; }
 .year-control #play { min-width: 6.5em; }
 .hint { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.4; }
@@ -257,4 +289,5 @@ button:hover { background: var(--ink); color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
-}
+}.finding svg .series { font-weight: 600; }
+.finding svg .tick text { font-size: 10px; }
