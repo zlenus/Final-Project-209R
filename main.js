@@ -12,7 +12,7 @@
 
   const scales = {
     premium: d3.scaleSequential(d3.interpolateLab("#e3e7f4", "#1c2766")).domain([800, 2600]).clamp(true),
-    nonrenewal: d3.scaleSequential(d3.interpolateLab("#f3e8f1", "#4a1047")).domain([0, 40]).clamp(true)
+    nonrenewal: d3.scaleSequential(d3.piecewise(d3.interpolateLab, ["#eef4f2", "#9cc5c0", "#2f7f86", "#0d3b4a"])).domain([0, 40]).clamp(true)
   };
   const fmt$ = d => d == null || isNaN(d) ? "No data" : "$" + d3.format(",")(Math.round(d));
   const fmtPct = d => d == null || isNaN(d) ? "No data" : d.toFixed(1) + "%";
@@ -56,9 +56,9 @@
   const hatch = svg.append("defs").append("pattern").attr("id", "burn-hatch")
     .attr("patternUnits", "userSpaceOnUse").attr("width", 4).attr("height", 4)
     .attr("patternTransform", "rotate(45)");
-  hatch.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.18);
+  hatch.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.12);
   hatch.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 4)
-    .attr("stroke", "#c2410c").attr("stroke-width", 1.6).attr("stroke-opacity", 0.75);
+    .attr("stroke", "#c2410c").attr("stroke-width", 1.2).attr("stroke-opacity", 0.65);
   const root = svg.append("g");
   root.append("path").datum(outline).attr("fill", "#f5f7f6").attr("d", path);
   const gZips = root.append("g");
@@ -172,8 +172,8 @@
       });
     const lp = svgL.append("defs").append("pattern").attr("id", "burn-hatch-l")
       .attr("patternUnits", "userSpaceOnUse").attr("width", 4).attr("height", 4).attr("patternTransform", "rotate(45)");
-    lp.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.18);
-    lp.append("line").attr("y2", 4).attr("stroke", "#c2410c").attr("stroke-width", 1.6).attr("stroke-opacity", 0.75);
+    lp.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.12);
+    lp.append("line").attr("y2", 4).attr("stroke", "#c2410c").attr("stroke-width", 1.2).attr("stroke-opacity", 0.65);
     svgL.append("text").attr("class", "legend-title").attr("y", 13)
       .text(state.layer === "premium" ? `Average annual premium, ${state.year}` : `Policies not renewed, ${state.year}`);
     const id = "grad-" + state.layer;
@@ -220,10 +220,10 @@
     if (pts.length < 2) return;
     const x = d3.scaleLinear().domain([2015, 2023]).range([4, 200]);
     const y = d3.scaleLinear().domain([0, Math.max(20, d3.max(pts, p => p.v))]).range([36, 4]);
-    sel.append("path").datum(pts).attr("fill", "none").attr("stroke", "#6b2368").attr("stroke-width", 1.8)
+    sel.append("path").datum(pts).attr("fill", "none").attr("stroke", "#1f6f78").attr("stroke-width", 1.8)
       .attr("d", d3.line().x(p => x(p.y)).y(p => y(p.v)));
     const cur = pts.find(p => p.y === state.year);
-    if (cur) sel.append("circle").attr("cx", x(cur.y)).attr("cy", y(cur.v)).attr("r", 3.5).attr("fill", "#6b2368");
+    if (cur) sel.append("circle").attr("cx", x(cur.y)).attr("cy", y(cur.v)).attr("r", 3.5).attr("fill", "#1f6f78");
     sel.append("text").attr("x", 206).attr("y", 40).attr("font-size", 10).attr("fill", "#56646c").text("2023");
     sel.append("text").attr("x", 0).attr("y", 44).attr("font-size", 10).attr("fill", "#56646c").text("Non-renewals since 2015");
   }
@@ -249,7 +249,7 @@
         el.append("span").attr("class", "flag").text("Includes placeholder years");
 
       el.append("h4").text("Non-renewal rate, 2015–2023");
-      lineChart(el, YEARS.map(y => ({ x: y, v: info.years.get(y)?.nonrenewal_rate })), null, "#6b2368", d => d + "%");
+      lineChart(el, YEARS.map(y => ({ x: y, v: info.years.get(y)?.nonrenewal_rate })), null, "#1f6f78", d => d + "%");
       el.append("h4").text("Average premium vs. state average");
       lineChart(el, YEARS.map(y => ({ x: y, v: info.years.get(y)?.avg_premium })),
         YEARS.map(y => ({ x: y, v: stateAvg.get(y) })), "#2f3e8f", d => d === 0 ? "$0" : "$" + d3.format(",")(d));

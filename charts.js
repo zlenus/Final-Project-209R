@@ -1,7 +1,7 @@
 /* Story charts: redrawn in D3 from the proposal's static figures. */
 const C = {
   ink: "#1d2b33", muted: "#56646c", rule: "#cfd6d8",
-  ember: "#c2410c", emberSoft: "#f0b497", indigo: "#2f3e8f", plum: "#6b2368", grey: "#a7b1b5"
+  ember: "#c2410c", emberSoft: "#f0b497", indigo: "#2f3e8f", plum: "#1f6f78", grey: "#a7b1b5"
 };
 
 function frame(sel, h, m) {
