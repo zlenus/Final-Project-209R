@@ -18,6 +18,7 @@
   const fmtPct = d => d == null || isNaN(d) ? "No data" : d.toFixed(1) + "%";
 
   const state = { layer: "fires", year: 2023, selected: null };
+  let lastFireYear = 2023;
 
   // ---------- load ----------
   const [zipTopo, countyTopo, statsRows, statewide, fireTopo] = await Promise.all([
@@ -51,6 +52,13 @@
   const path = d3.geoPath(projection);
 
   const svg = d3.select("#map").attr("viewBox", `0 0 ${W} ${H}`);
+  // diagonal hatch for past burn scars, so they stay visible on top of the color layers
+  const hatch = svg.append("defs").append("pattern").attr("id", "burn-hatch")
+    .attr("patternUnits", "userSpaceOnUse").attr("width", 4).attr("height", 4)
+    .attr("patternTransform", "rotate(45)");
+  hatch.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.18);
+  hatch.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 4)
+    .attr("stroke", "#c2410c").attr("stroke-width", 1.6).attr("stroke-opacity", 0.75);
   const root = svg.append("g");
   root.append("path").datum(outline).attr("fill", "#f5f7f6").attr("d", path);
   const gZips = root.append("g");
@@ -98,14 +106,27 @@
     };
     (t ? zipPaths.transition(t) : zipPaths).attr("fill", fill);
 
-    const showFires = true;
+    const isNow = d => d.properties.year === year;
+    const onColor = layer !== "fires";   // premium / non-renewal layers
     firePaths
-      .attr("display", d => showFires && d.properties.year <= year ? null : "none")
-      .attr("fill", d => layer !== "fires" ? "none" : d.properties.year === year ? "#c2410c" : "#f0b497")
-      .attr("fill-opacity", d => d.properties.year === year ? 0.85 : 0.55)
-      .attr("stroke", d => layer === "fires" ? "none" : "#c2410c")
-      .attr("stroke-width", d => d.properties.year === year ? 1.4 : 0.7)
-      .attr("stroke-opacity", d => d.properties.year === year ? 1 : 0.45);
+      .attr("display", d => d.properties.year <= year ? null : "none")
+      // past fires: solid soft fill on the fire layer, hatched scar on the color layers
+      .attr("fill", d => isNow(d) ? "#c2410c" : onColor ? "url(#burn-hatch)" : "#f0b497")
+      .attr("fill-opacity", d => isNow(d) ? (onColor ? 0.35 : 0.85) : (onColor ? 1 : 0.6))
+      .attr("stroke", d => onColor ? (isNow(d) ? "#7c2d12" : "#c2410c") : "none")
+      .attr("stroke-width", d => isNow(d) ? 1.6 : 0.8)
+      .attr("stroke-opacity", d => isNow(d) ? 1 : 0.8)
+      .attr("vector-effect", "non-scaling-stroke");
+    firePaths.filter(isNow).raise();
+
+    // flash the fires that are new this year so the eye catches them
+    if (animate && year !== lastFireYear) {
+      firePaths.filter(isNow)
+        .attr("stroke", "#7c2d12").attr("stroke-width", 5).attr("stroke-opacity", 1)
+        .transition().duration(900)
+        .attr("stroke-width", onColor ? 1.6 : 0).attr("stroke-opacity", onColor ? 1 : 0);
+    }
+    lastFireYear = year;
 
     zipPaths.classed("is-selected", d => d.properties.zip === state.selected);
     zipPaths.filter(".is-selected").raise();
@@ -139,7 +160,20 @@
     }
     const s = scales[state.layer];
     const [d0, d1] = s.domain();
-    const svgL = el.append("svg").attr("viewBox", `0 0 ${w} 64`).attr("width", w).style("max-width", "100%");
+    const svgL = el.append("svg").attr("viewBox", `0 0 ${w} 90`).attr("width", w).style("max-width", "100%");
+    // fire key under the color ramp
+    [[`Burned in ${state.year}`, "#c2410c", 0.35, "#7c2d12"],
+     [state.year > 2015 ? `Burn scars 2015–${state.year - 1}` : "Earlier burn scars", "url(#burn-hatch-l)", 1, "#c2410c"]]
+      .forEach(([label, fill, op, stroke], i) => {
+        const g = svgL.append("g").attr("transform", `translate(${i * 120},70)`);
+        g.append("rect").attr("width", 16).attr("height", 12).attr("fill", fill).attr("fill-opacity", op)
+          .attr("stroke", stroke).attr("stroke-width", 1.2);
+        g.append("text").attr("x", 21).attr("y", 10).text(label);
+      });
+    const lp = svgL.append("defs").append("pattern").attr("id", "burn-hatch-l")
+      .attr("patternUnits", "userSpaceOnUse").attr("width", 4).attr("height", 4).attr("patternTransform", "rotate(45)");
+    lp.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.18);
+    lp.append("line").attr("y2", 4).attr("stroke", "#c2410c").attr("stroke-width", 1.6).attr("stroke-opacity", 0.75);
     svgL.append("text").attr("class", "legend-title").attr("y", 13)
       .text(state.layer === "premium" ? `Average annual premium, ${state.year}` : `Policies not renewed, ${state.year}`);
     const id = "grad-" + state.layer;
