@@ -42,10 +42,20 @@
           <legend>Show on the map</legend>
           <div class="segmented" role="radiogroup">
             <label><input type="radio" name="layer" value="fires" checked><span>Fire perimeters</span></label>
-            <label><input type="radio" name="layer" value="premium"><span>Average premium</span></label>
+            <label><input type="radio" name="layer" value="premium"><span>Avg. premium</span></label>
+            <label><input type="radio" name="layer" value="nonrenewal"><span>Not renewed</span></label>
           </div>
-          <p class="hint">Fires from 2015 to 2023, with 2023 fires brightest. Premiums are 2023 averages.</p>
+          <p class="hint">Fires from 2015 to the selected year, with that year’s fires brightest.</p>
         </fieldset>
+
+        <div class="control year-control">
+          <label for="year-slider">Year: <output id="year-out">2023</output></label>
+          <div class="search-row">
+            <button type="button" id="play" aria-label="Play years 2015 to 2023">▶ Play</button>
+            <input type="range" id="year-slider" min="2015" max="2023" step="1" value="2023">
+          </div>
+          <p class="hint">Press Play to watch fires spread and drops follow them.</p>
+        </div>
 
         <form class="control" id="zip-form" autocomplete="off">
           <label for="zip-input">Look up a ZIP code</label>

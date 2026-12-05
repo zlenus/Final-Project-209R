@@ -270,6 +270,37 @@
 
   // ---------- controls ----------
   d3.selectAll('input[name="layer"]').on("change", e => { state.layer = e.target.value; render(); });
+
+  // year slider + play
+  const slider = document.getElementById("year-slider");
+  const yearOut = document.getElementById("year-out");
+  const playBtn = document.getElementById("play");
+  let playTimer = null;
+  function setYear(y, animate = true) {
+    state.year = y;
+    slider.value = y;
+    yearOut.textContent = y;
+    render(animate);
+  }
+  function stopPlay() {
+    clearInterval(playTimer); playTimer = null;
+    playBtn.textContent = "▶ Play";
+  }
+  slider.addEventListener("input", () => { stopPlay(); setYear(+slider.value); });
+  playBtn.addEventListener("click", () => {
+    if (playTimer) return stopPlay();
+    // in "fires" view, switch to non-renewals so the reader sees drops follow the fires
+    if (state.layer === "fires") {
+      state.layer = "nonrenewal";
+      document.querySelector('input[name="layer"][value="nonrenewal"]').checked = true;
+    }
+    playBtn.textContent = "❚❚ Pause";
+    setYear(2015, false);
+    playTimer = setInterval(() => {
+      if (state.year >= 2023) return stopPlay();
+      setYear(state.year + 1);
+    }, 1100);
+  });
   d3.select("#zip-list").selectAll("option").data([...zipById.keys()].sort()).join("option").attr("value", d => d);
   const msg = d3.select("#zip-msg");
   d3.select("#zip-form").on("submit", e => {

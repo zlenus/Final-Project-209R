@@ -175,6 +175,9 @@ button:hover { background: var(--ink); color: #fff; }
   border: 1.5px solid var(--ink); border-radius: 3px; background: var(--surface);
   font-variant-numeric: tabular-nums;
 }
+.year-control input[type="range"] { flex: 1; accent-color: var(--ember); min-width: 0; }
+.year-control output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.year-control #play { min-width: 6.5em; }
 .hint { margin: .4rem 0 0; color: var(--muted); font-size: .82rem; line-height: 1.4; }
 .hint.is-error { color: var(--ember); }
 
