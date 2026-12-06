@@ -39,7 +39,7 @@ function chartPremiums(data) {
 
 function chartDistance(data) {
   const { svg, g, iw, ih } = frame("#chart-distance", 320, { t: 20, r: 6, b: 58, l: 6 });
-  svg.attr("aria-label", "Bar chart: non-renewal rate falls from 11.4% inside burn areas to 8.9% beyond 30 km");
+  svg.attr("aria-label", "Bar chart: non-renewal rate falls from 11.8% inside earlier burn areas to 10.2% beyond 30 km");
   const x = d3.scaleBand().domain(data.map(d => d.bucket)).range([0, iw]).padding(0.22);
   const y = d3.scaleLinear().domain([0, 12.5]).range([ih, 0]);
   g.selectAll("rect").data(data).join("rect")

@@ -99,7 +99,7 @@ a:hover { color: var(--ink); }
 #map:active { cursor: grabbing; }
 #map path { vector-effect: non-scaling-stroke; }
 .zip { stroke: #fff; stroke-width: .25; }
-.zip.is-selected { stroke: var(--ink); stroke-width: 2; }
+.zip.is-selected { stroke: var(--ink); stroke-width: 3; paint-order: stroke; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff); }
 .county-mesh { fill: none; stroke: #8b989d; stroke-width: .6; pointer-events: none; }
 .state-outline { fill: none; stroke: var(--ink); stroke-width: 1.1; pointer-events: none; }
 .fire { pointer-events: none; }
@@ -291,3 +291,33 @@ button:hover { background: var(--ink); color: #fff; }
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
 }.finding svg .series { font-weight: 600; }
 .finding svg .tick text { font-size: 10px; }
+/* ---------- scrollytelling tour (right column; the map stays pinned on the left) ---------- */
+.tour { display: flex; flex-direction: column; }
+.step {
+  min-height: 80vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 1rem 0;
+  opacity: .3;
+  transition: opacity .35s ease;
+}
+.step:first-child { min-height: 70vh; justify-content: flex-start; padding-top: .5rem; }
+.step.is-active { opacity: 1; }
+.step.step-last { min-height: 45vh; border-bottom: 1px solid var(--rule); margin-bottom: .5rem; }
+.step h2 {
+  margin: 0 0 .6rem;
+  font-family: var(--sans); font-stretch: 75%; font-weight: 800;
+  font-size: 1.6rem; line-height: 1.1;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.step p { margin: 0 0 .7rem; font: 1.02rem/1.55 var(--serif); max-width: 34rem; }
+.step strong { color: var(--ember); }
+.step-kicker {
+  font: 700 .74rem/1.2 var(--sans) !important;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted);
+}
+.step-hint { font: .88rem/1.45 var(--sans) !important; color: var(--muted); }
+.step-hint a { color: var(--ember); font-weight: 600; }
+@media (max-width: 900px) { .tour { display: none; } }
+@media (prefers-reduced-motion: reduce) { .step { transition: none; } }

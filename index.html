@@ -35,7 +35,56 @@
       </div>
 
       <aside class="panel">
-        <fieldset class="control">
+        <div class="tour" id="tour" aria-label="Guided tour of the map">
+          <section class="step" data-step="before">
+            <p class="step-kicker">Guided tour · 1 of 6</p>
+            <h2>Before 2018, fire didn’t change who stayed insured</h2>
+            <p>Each orange shape is a wildfire perimeter, 2015 to 2017. Through 2017, ZIP codes these fires reached had
+              the same share of policies not renewed as everywhere else: about <strong>10.7%</strong>.</p>
+            <p class="step-hint">Scroll to keep going, or <a href="#controls" class="skip-tour">skip to the map controls</a>.</p>
+          </section>
+          <section class="step" data-step="camp">
+            <p class="step-kicker">2 of 6 · November 2018</p>
+            <h2>The Camp Fire burns through Paradise</h2>
+            <p>The Camp Fire burned <strong>153,336 acres</strong> in Butte County and destroyed most of the town of
+              Paradise. It was started by a power line and is the deadliest wildfire in California’s history.</p>
+          </section>
+          <section class="step" data-step="paradise">
+            <p class="step-kicker">3 of 6 · 2019</p>
+            <h2>A year later, more than a third of Paradise policies ended</h2>
+            <p>In Paradise (95969), <strong>36.2%</strong> of policies up for renewal were not renewed, up from about
+              11% before the fire. Teal shows that change, measured against each ZIP’s own 2015–17 average.</p>
+            <p><strong>But insurers dropped only 5.3%.</strong> Most of the jump was homeowners whose houses were gone.
+              Policies up for renewal fell from about 11,000 in 2019 to under 4,000 by 2022.</p>
+          </section>
+          <section class="step" data-step="magalia">
+            <p class="step-kicker">4 of 6 · 2023</p>
+            <h2>Five years on, a second wave</h2>
+            <p>Just north of Paradise, Magalia (95954) hit <strong>46.7%</strong> in 2023, the highest of any California
+              ZIP with at least 50 policies. Its rate had settled near 15% by 2022, so this jump came years after the fire.</p>
+          </section>
+          <section class="step" data-step="statewide">
+            <p class="step-kicker">5 of 6 · Statewide, 2023</p>
+            <h2>Burned places now lose coverage faster</h2>
+            <p>Outlined ZIPs are the ones a fire reached since 2015. In 2023 they averaged <strong>12.4%</strong>
+              not renewed, against <strong>9.7%</strong> elsewhere. They are about a quarter of ZIPs but
+              <strong>56%</strong> of the 50 worst.</p>
+          </section>
+          <section class="step" data-step="risk">
+            <p class="step-kicker">6 of 6 · Not only where fire has been</p>
+            <h2>Foothill towns that never burned are losing coverage too</h2>
+            <p>No fire in this data reached Tuolumne County’s 95379 (outlined), yet <strong>30%</strong> of its
+              policies weren’t renewed in 2023, up from 11% in 2015–17. Insurers aren’t only reacting to past fires.
+              They’re pulling back from places that look like they could be next.</p>
+          </section>
+          <section class="step step-last" data-step="explore">
+            <p class="step-kicker">Your turn</p>
+            <h2>Explore any ZIP</h2>
+            <p>Press <strong>Play</strong> to watch 2015 to 2023 unfold, switch layers, or look up your own ZIP below.</p>
+          </section>
+        </div>
+
+        <fieldset class="control" id="controls">
           <legend>Show on the map</legend>
           <div class="segmented" role="radiogroup">
             <label><input type="radio" name="layer" value="fires" checked><span>Fire perimeters</span></label>
@@ -92,13 +141,13 @@
         <div class="beat-text">
           <h2>Closer to a burn scar, more likely to be dropped</h2>
           <p>
-            Between 2015 and 2022, policies in ZIP codes whose center sat inside a burn area were non-renewed at
-            11.4%, compared with under 9% for ZIPs more than 30 km from a fire. The gap is small statewide, but it
-            concentrates in a handful of places.
+            From 2016 to 2023, ZIP codes whose center sat inside an earlier fire’s burn area had 11.8% of policies
+            not renewed. The rate falls with every step farther from a fire, down to 10.2% beyond 30 km. The gap
+            is modest statewide, but it concentrates in a handful of places.
           </p>
         </div>
         <figure class="beat-chart"><div id="chart-distance"></div>
-          <figcaption>Share of existing policies not renewed, by distance from the ZIP’s center to the nearest fire, 2015–2022. Source: CDI.</figcaption></figure>
+          <figcaption>Share of policies up for renewal that were not renewed, 2016–2023, grouped by the distance from each ZIP’s center to the nearest fire from an earlier year (since 2015). Pooled across all ZIP-years in each group. Sources: CDI, CAL FIRE.</figcaption></figure>
       </article>
 
       <article class="beat">
@@ -116,15 +165,15 @@
 
       <article class="beat">
         <div class="beat-text">
-          <h2>Twelve ZIPs where non-renewals tripled</h2>
+          <h2>Twelve ZIPs where non-renewals doubled or worse</h2>
           <p>
-            In Paradise-area ZIP 95954, nearly half of policies were not renewed in 2023. Most of these places are
+            In Magalia (95954), just north of Paradise, nearly half of policies were not renewed in 2023. Most of these places are
             foothill and mountain communities in Butte, Shasta, Tulare and Kern counties, plus two in eastern San Diego County.
           </p>
           <p class="hint">Click a ZIP in the chart to find it on the map.</p>
         </div>
         <figure class="beat-chart"><div id="chart-zips"></div>
-          <figcaption>Non-renewal rate, 2020 and 2023. Source: CDI.</figcaption></figure>
+          <figcaption>Non-renewal rate in 2020 and 2023 for the twelve ZIPs (with 100+ policies up for renewal) that rose the most. Source: CDI.</figcaption></figure>
       </article>
 
       <article class="beat">

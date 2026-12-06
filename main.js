@@ -98,9 +98,10 @@
   svg.call(zoom);
   d3.select("#reset-view").on("click", () => svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity));
 
-  function zoomTo(f) {
-    const [[x0, y0], [x1, y1]] = f.bounds;
-    const k = Math.min(6, 0.22 / Math.max((x1 - x0) / W, (y1 - y0) / H));
+  function zoomTo(f) { zoomToBounds(f.bounds); }
+  // fit a box (in map pixels) to ~22% of the view, never closer than maxK
+  function zoomToBounds([[x0, y0], [x1, y1]], maxK = 6) {
+    const k = Math.min(maxK, 0.22 / Math.max((x1 - x0) / W, (y1 - y0) / H));
     const t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     svg.transition().duration(750).call(zoom.transform, t);
   }
@@ -453,6 +454,63 @@
     document.querySelector(".explorer").scrollIntoView({ behavior: "smooth", block: "start" });
     document.getElementById("zip-input").value = z;
     select(z, { zoom: true });
+  });
+
+  // ---------- scrollytelling tour ----------
+  // Each step in the right-hand column sets the map; steps fire as they cross the middle of the screen.
+  const unionBounds = zips => {
+    const fs = zips.map(z => zipById.get(z)).filter(Boolean);
+    return [[d3.min(fs, f => f.bounds[0][0]), d3.min(fs, f => f.bounds[0][1])],
+            [d3.max(fs, f => f.bounds[1][0]), d3.max(fs, f => f.bounds[1][1])]];
+  };
+  const STEPS = {
+    before:    { layer: "fires",      year: 2017 },
+    camp:      { layer: "fires",      year: 2018, zoom: ["95969", "95954", "95978", "95916"], maxK: 4 },
+    paradise:  { layer: "change",     year: 2019, select: "95969", zoom: ["95969", "95954"], maxK: 4.5 },
+    magalia:   { layer: "change",     year: 2023, select: "95954", zoom: ["95969", "95954"], maxK: 4.5 },
+    statewide: { layer: "nonrenewal", year: 2023, burned: true },
+    risk:      { layer: "change",     year: 2023, select: "95379", zoom: ["95379"], maxK: 3 },
+    explore:   { layer: "change",     year: 2023 }
+  };
+  function applyStep(name) {
+    const s = STEPS[name];
+    if (!s) return;
+    stopPlay();
+    state.layer = s.layer;
+    document.querySelector(`input[name="layer"][value="${s.layer}"]`).checked = true;
+    state.year = s.year; slider.value = s.year; yearOut.textContent = s.year; paintSlider();
+    showBurned = !!s.burned;
+    state.selected = s.select || null;
+    if (!state.selected) d3.select("#detail").html(
+      '<p class="detail-empty">Hover a ZIP for a quick read, or click one to pin its history here.</p>');
+    if (s.zoom) zoomToBounds(unionBounds(s.zoom), s.maxK);
+    else svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
+    render(true);
+  }
+  const tourOn = !window.matchMedia("(max-width: 900px)").matches;   // tour is hidden on narrow screens
+  if (tourOn) {
+    let current = null;
+    const steps = document.querySelectorAll("#tour .step");
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const name = e.target.dataset.step;
+        if (name === current) continue;
+        current = name;
+        steps.forEach(st => st.classList.toggle("is-active", st === e.target));
+        applyStep(name);
+      }
+    }, { rootMargin: "-50% 0px -50% 0px" });   // a step is "on" while it crosses the middle line
+    steps.forEach(st => io.observe(st));
+    steps[0].classList.add("is-active");
+    // start in the first step's state
+    Object.assign(state, { layer: STEPS.before.layer, year: STEPS.before.year });
+    document.querySelector('input[name="layer"][value="fires"]').checked = true;
+    slider.value = state.year; yearOut.textContent = state.year; paintSlider();
+  }
+  d3.selectAll(".skip-tour").on("click", e => {
+    e.preventDefault();
+    document.getElementById("controls").scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   render(false);
