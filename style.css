@@ -95,7 +95,9 @@ a:hover { color: var(--ink); }
   min-height: 30rem;
   border-right: 1px solid var(--rule);
 }
-#map { display: block; position: sticky; top: 0; width: 100%; height: min(calc(100vh - 1rem), 900px); cursor: grab; }
+/* the map and anything that should stay with it are pinned while the right column scrolls */
+.map-sticky { position: sticky; top: 0; height: min(calc(100vh - 1rem), 900px); }
+#map { display: block; width: 100%; height: 100%; cursor: grab; }
 #map:active { cursor: grabbing; }
 #map path { vector-effect: non-scaling-stroke; }
 .zip { stroke: #fff; stroke-width: .25; }
@@ -282,7 +284,7 @@ button:hover { background: var(--ink); color: #fff; }
   }
   .panel { padding-bottom: 1.25rem; }
   .map-wrap { border-right: 0; border-block: 1px solid var(--rule); min-height: 0; }
-  #map { position: static; height: min(75vh, 130vw); }
+  .map-sticky { position: relative; height: min(75vh, 130vw); }
   .detail { margin-top: 0; border-top: 0; }
   .notes { grid-template-columns: 1fr; }
   .tooltip { display: none !important; }
@@ -302,7 +304,7 @@ button:hover { background: var(--ink); color: #fff; }
 }
 .step:first-child { min-height: 70vh; justify-content: flex-start; padding-top: .5rem; }
 .step.is-active { opacity: 1; }
-.step.step-last { min-height: 45vh; border-bottom: 1px solid var(--rule); margin-bottom: .5rem; }
+.step.step-last { min-height: 100vh; }   /* tall enough that the pinned map stays put while this step is centered */
 .step h2 {
   margin: 0 0 .6rem;
   font-family: var(--sans); font-stretch: 75%; font-weight: 800;
@@ -321,3 +323,36 @@ button:hover { background: var(--ink); color: #fff; }
 .step-hint a { color: var(--ember); font-weight: 600; }
 @media (max-width: 900px) { .tour { display: none; } }
 @media (prefers-reduced-motion: reduce) { .step { transition: none; } }
+
+
+/* ---------- in-page tabs ---------- */
+.view-tabs {
+  width: calc(100% - 2 * var(--gutter));
+  max-width: calc(var(--page) - 2 * var(--gutter));
+  margin: 0 auto;
+  display: flex; gap: .25rem;
+  scroll-margin-top: .5rem;
+}
+.view-tabs [role=tab] {
+  font-family: var(--sans); font-weight: 700; font-size: 1rem;
+  padding: .7rem 1.2rem .6rem;
+  border: 1.5px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0;
+  background: transparent; color: var(--ink);
+}
+.view-tabs [role=tab][aria-selected=true] { background: var(--ink); color: #fff; }
+.view-tabs [role=tab]:not([aria-selected=true]):hover { background: var(--surface); color: var(--ink); }
+.view-tabs [role=tab]:focus-visible { outline: 3px solid var(--ember); outline-offset: 2px; }
+
+body[data-view="story"] .explore-only,
+body[data-view="explore"] .story-only { display: none !important; }
+
+/* legend riding on the pinned map during the story */
+.legend-slot { position: absolute; left: .75rem; bottom: .75rem; z-index: 3; }
+.legend-slot:empty { display: none; }
+.legend-slot .legend {
+  background: rgba(255, 255, 255, .93); border: 1px solid var(--rule);
+  padding: .55rem .7rem .3rem 1.1rem; font-family: var(--sans); max-width: 22rem;
+}
+
+.cta { font-size: 1rem; padding: .65rem 1.1rem; background: var(--ink); color: #fff; }
+.cta:hover { background: var(--ember); border-color: var(--ember); color: #fff; }

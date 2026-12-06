@@ -449,9 +449,9 @@
     msg.classed("is-error", false).text(`Showing ${z}${c ? `, ${c} County` : ""}.`);
   });
 
-  // story chart → map
+  // story chart → open that ZIP in the Explore tab
   drawStoryCharts(statewide, z => {
-    document.querySelector(".explorer").scrollIntoView({ behavior: "smooth", block: "start" });
+    setView("explore");
     document.getElementById("zip-input").value = z;
     select(z, { zoom: true });
   });
@@ -488,8 +488,9 @@
     render(true);
   }
   const tourOn = !window.matchMedia("(max-width: 900px)").matches;   // tour is hidden on narrow screens
+  let current = null;
+  function resetTour() { current = null; }   // the observer re-applies the visible step
   if (tourOn) {
-    let current = null;
     const steps = document.querySelectorAll("#tour .step");
     const io = new IntersectionObserver(entries => {
       for (const e of entries) {
@@ -508,11 +509,32 @@
     document.querySelector('input[name="layer"][value="fires"]').checked = true;
     slider.value = state.year; yearOut.textContent = state.year; paintSlider();
   }
-  d3.selectAll(".skip-tour").on("click", e => {
-    e.preventDefault();
-    document.getElementById("controls").scrollIntoView({ behavior: "smooth", block: "center" });
-  });
+  // ---------- in-page tabs: "The story" / "Explore any ZIP" ----------
+  // The map is shared; tabs swap what sits beside it. In the story the legend rides on the pinned map.
+  const legendEl = document.getElementById("legend");
+  const legendHome = legendEl.nextElementSibling;          // the finding callout follows it in the panel
+  const legendSlot = document.getElementById("legend-slot");
+  function setView(view, { scroll = true } = {}) {
+    document.body.dataset.view = view;
+    document.querySelectorAll(".view-tabs [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.view === view));
+    document.getElementById("explorer").setAttribute("aria-labelledby", "tab-" + view);
+    if (view === "story") legendSlot.appendChild(legendEl);
+    else legendHome.parentNode.insertBefore(legendEl, legendHome);
+    if (view === "explore") {
+      if (location.hash !== "#explore") history.replaceState(null, "", "#explore");
+      applyStep("explore");                  // start exploring from the 2023 statewide view
+    } else {
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      resetTour();                           // re-sync the map to whichever step is on screen
+    }
+    if (scroll) document.querySelector(".view-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  d3.selectAll(".view-tabs [role=tab]").on("click", e => setView(e.currentTarget.dataset.view));
+  d3.selectAll(".go-explore").on("click", e => { e.preventDefault(); setView("explore"); });
+  window.addEventListener("hashchange", () => setView(location.hash === "#explore" ? "explore" : "story"));
 
+  // open on Explore for #explore links and on narrow screens (the tour needs the side-by-side layout)
+  setView(location.hash === "#explore" || !tourOn ? "explore" : "story", { scroll: false });
   render(false);
 })().catch(err => {
   console.error(err);

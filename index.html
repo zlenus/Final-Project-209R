@@ -24,24 +24,32 @@
   </header>
 
   <main>
-    <section class="explorer" aria-label="Interactive map">
+    <nav class="view-tabs" role="tablist" aria-label="Choose a view">
+      <button type="button" role="tab" id="tab-story" data-view="story" aria-selected="true" aria-controls="explorer">The story</button>
+      <button type="button" role="tab" id="tab-explore" data-view="explore" aria-selected="false" aria-controls="explorer">Explore any ZIP</button>
+    </nav>
+
+    <section class="explorer" id="explorer" role="tabpanel" aria-labelledby="tab-story" aria-label="Interactive map">
       <div class="map-wrap">
-        <svg id="map" role="img" aria-label="Map of California ZIP codes"></svg>
-        <div class="map-tools">
-          <button type="button" id="reset-view">Reset view</button>
+        <div class="map-sticky">
+          <svg id="map" role="img" aria-label="Map of California ZIP codes"></svg>
+          <div class="map-tools">
+            <button type="button" id="reset-view">Reset view</button>
+          </div>
+          <div class="legend-slot" id="legend-slot"></div>
         </div>
         <div id="tooltip" class="tooltip" role="status" hidden></div>
         <p id="map-loading" class="map-loading">Loading map data…</p>
       </div>
 
       <aside class="panel">
-        <div class="tour" id="tour" aria-label="Guided tour of the map">
+        <div class="tour story-only" id="tour" aria-label="Guided tour of the map">
           <section class="step" data-step="before">
             <p class="step-kicker">Guided tour · 1 of 6</p>
             <h2>Before 2018, fire didn’t change who stayed insured</h2>
             <p>Each orange shape is a wildfire perimeter, 2015 to 2017. Through 2017, ZIP codes these fires reached had
               the same share of policies not renewed as everywhere else: about <strong>10.7%</strong>.</p>
-            <p class="step-hint">Scroll to keep going, or <a href="#controls" class="skip-tour">skip to the map controls</a>.</p>
+            <p class="step-hint">Scroll to keep going, or <a href="#explore" class="go-explore">skip to Explore any ZIP</a>.</p>
           </section>
           <section class="step" data-step="camp">
             <p class="step-kicker">2 of 6 · November 2018</p>
@@ -79,12 +87,13 @@
           </section>
           <section class="step step-last" data-step="explore">
             <p class="step-kicker">Your turn</p>
-            <h2>Explore any ZIP</h2>
-            <p>Press <strong>Play</strong> to watch 2015 to 2023 unfold, switch layers, or look up your own ZIP below.</p>
+            <h2>Now look up your own ZIP</h2>
+            <p>Watch 2015 to 2023 unfold with Play, switch between layers, or search any California ZIP to see its history.</p>
+            <p><button type="button" class="go-explore cta">Explore any ZIP →</button></p>
           </section>
         </div>
 
-        <fieldset class="control" id="controls">
+        <fieldset class="control explore-only" id="controls">
           <legend>Show on the map</legend>
           <div class="segmented" role="radiogroup">
             <label><input type="radio" name="layer" value="fires" checked><span>Fire perimeters</span></label>
@@ -94,7 +103,7 @@
           <p class="hint">Fires from 2015 to the selected year, with that year’s fires brightest.</p>
         </fieldset>
 
-        <div class="control year-control">
+        <div class="control year-control explore-only">
           <label for="year-slider">Year: <output id="year-out">2023</output></label>
           <div class="search-row">
             <button type="button" id="play" aria-label="Play years 2015 to 2023">▶ Play</button>
@@ -103,7 +112,7 @@
           <p class="hint">Press Play to watch fires spread and drops follow them.</p>
         </div>
 
-        <form class="control" id="zip-form" autocomplete="off">
+        <form class="control explore-only" id="zip-form" autocomplete="off">
           <label for="zip-input">Look up a ZIP code</label>
           <div class="search-row">
             <input id="zip-input" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 95954" list="zip-list">
@@ -115,15 +124,15 @@
 
         <div class="legend" id="legend" aria-live="polite"></div>
 
-        <div class="finding" id="finding" aria-live="polite"></div>
+        <div class="finding explore-only" id="finding" aria-live="polite"></div>
       </aside>
 
-      <div class="detail" id="detail">
+      <div class="detail explore-only" id="detail">
         <p class="detail-empty">Hover a ZIP for a quick read, or click one to pin its history here.</p>
       </div>
     </section>
 
-    <section class="story">
+    <section class="story story-only">
       <article class="beat">
         <div class="beat-text">
           <h2>Premiums bent upward after 2017</h2>
