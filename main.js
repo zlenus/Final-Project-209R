@@ -250,8 +250,9 @@
         (g0.year < 2019 ? " That changes after the 2018 Camp Fire." : ""));
     } else {
       el.append("p").html(`In ${g0.year}, ZIPs a fire had reached since 2015 averaged <strong class="ember">${pct(g0.burned)}</strong> ` +
-        `non-renewals vs. <strong>${pct(g0.other)}</strong> elsewhere. They were ${Math.round(g0.share * 100)}% of ZIPs but ` +
-        `<strong class="ember">${Math.round(g0.topShare * 100)}%</strong> of the 50 worst.`);
+        `non-renewals vs. <strong>${pct(g0.other)}</strong> elsewhere. Of the 50 ZIPs with the highest rates, ` +
+        `<strong class="ember">${Math.round(g0.topShare * 50)}</strong> had burned, though only about ` +
+        `1 in ${Math.round(1 / g0.share)} ZIPs has.`);
     }
 
     // two-line chart, all years, current year marked
@@ -423,11 +424,6 @@
   slider.addEventListener("input", () => { stopPlay(); setYear(+slider.value); });
   playBtn.addEventListener("click", () => {
     if (playTimer) return stopPlay();
-    // in "fires" view, switch to the change layer so the reader sees drops follow the fires
-    if (state.layer === "fires") {
-      state.layer = "change";
-      document.querySelector('input[name="layer"][value="change"]').checked = true;
-    }
     playBtn.textContent = "❚❚ Pause";
     setYear(2015, false);
     playTimer = setInterval(() => {

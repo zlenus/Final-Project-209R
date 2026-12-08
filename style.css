@@ -54,8 +54,8 @@ a:hover { color: var(--ink); }
   font-size: clamp(2.4rem, 6.4vw, 6.2rem);   /* spans the full page width */
   line-height: .95;
   letter-spacing: -.01em;
-  text-align: center;          /* ← add this */
-  text-wrap: balance;          /* ← and this, so the two lines are even */
+  text-align: center;
+  text-wrap: balance;          /* keeps the two centered lines about even */
 }
 .lede {
   margin: 0;
@@ -456,3 +456,11 @@ body[data-view="explore"] .story-only { display: none !important; }
   scroll-margin-top: 1rem;
 }
 .explore-intro .lede { max-width: 60rem; border-left: 3px solid var(--plum); padding-left: 1rem; }
+
+/* heading over the story charts */
+.story-heading {
+  margin: 0 0 .5rem;
+  font: 700 .85rem/1.2 var(--sans);
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ember);
+}
