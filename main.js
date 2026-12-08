@@ -107,10 +107,16 @@
   }
 
   // ---------- rendering ----------
+  // 2015–17 is the baseline for the "change" layer, so change is only shown from 2018 on
+  // (comparing 2016 with an average that includes 2016 would be circular).
+  const BASELINE_END = 2017;
+  const inBaseline = (layer, year) => layer === "change" && year <= BASELINE_END;
+
   function value(zip, year, layer) {
     const r = stats.get(zip)?.years.get(year);
     if (!r) return null;
     if (layer === "change") {
+      if (year <= BASELINE_END) return null;
       const b = stats.get(zip).baseline;
       return r.nonrenewal_rate == null || b == null ? null : r.nonrenewal_rate - b;
     }
@@ -121,7 +127,7 @@
     const { layer, year } = state;
     const t = animate ? d3.transition().duration(550) : null;
     const fill = d => {
-      if (layer === "fires") return "#e7ebea";
+      if (layer === "fires" || inBaseline(layer, year)) return "#e7ebea";
       const v = value(d.properties.zip, year, layer);
       return v == null ? EMPTY : scales[layer](v);
     };
@@ -185,6 +191,13 @@
     }
     const s = scales[state.layer];
     const dom = s.domain(), d0 = dom[0], d1 = dom[dom.length - 1];
+    if (inBaseline(state.layer, state.year)) {
+      el.append("p").attr("class", "legend-title").style("margin", "0 0 .3rem").style("font-weight", 700)
+        .text(`${state.year} is part of the 2015–17 baseline`);
+      el.append("p").attr("class", "hint").style("margin", 0)
+        .text("This layer compares each ZIP with its own 2015–17 average, so there is no change to show yet. Move the slider to 2018 or later.");
+      return;
+    }
     const svgL = el.append("svg").attr("viewBox", `0 0 ${w} 90`).attr("width", w).style("max-width", "100%");
     // fire key under the color ramp
     [[`Burned in ${state.year}`, "#c2410c", 0.35, "#7c2d12"],
@@ -299,7 +312,7 @@
       <dl>
         <dt>Not renewed (${state.year})</dt><dd>${fmtPct(r?.nonrenewal_rate)}</dd>
         <dt>State rate</dt><dd>${fmtPct(stateRate.get(state.year))}</dd>
-        <dt>vs. 2015–17 here</dt><dd>${fmtPts(value(z, state.year, "change"))}</dd>
+        <dt>vs. 2015–17 here</dt><dd>${state.year <= BASELINE_END ? "Baseline year" : fmtPts(value(z, state.year, "change"))}</dd>
         <dt>Policies up for renewal</dt><dd>${r?.expiring != null ? d3.format(",")(r.expiring) : "No data"}</dd>
       </dl>
       <svg class="spark" viewBox="0 0 230 44" width="100%"></svg>`);
@@ -425,7 +438,8 @@
   playBtn.addEventListener("click", () => {
     if (playTimer) return stopPlay();
     playBtn.textContent = "❚❚ Pause";
-    setYear(2015, false);
+    // the change layer has nothing to show before 2018, so it plays from there
+    setYear(state.layer === "change" ? BASELINE_END + 1 : 2015, false);
     playTimer = setInterval(() => {
       if (state.year >= 2023) return stopPlay();
       setYear(state.year + 1);
