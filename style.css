@@ -356,3 +356,27 @@ body[data-view="explore"] .story-only { display: none !important; }
 
 .cta { font-size: 1rem; padding: .65rem 1.1rem; background: var(--ink); color: #fff; }
 .cta:hover { background: var(--ember); border-color: var(--ember); color: #fff; }
+
+/* ---------- intro / motivation (between the header and the tabs) ---------- */
+.intro {
+  max-width: var(--page);
+  margin: 0 auto 2.5rem;
+  padding-inline: var(--gutter);
+}
+.intro > * { max-width: 46rem; }
+.intro .intro-kicker {
+  margin: 0 0 .6rem;
+  font: 700 .78rem/1.2 var(--sans);
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ember);
+}
+.intro p {
+  margin: 0 0 1rem;
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  line-height: 1.6;
+  color: var(--ink);
+  border-left: 3px solid var(--ember);
+  padding-left: 1rem;
+}
+.intro p + p { margin-top: -1rem; padding-top: 1rem; }
