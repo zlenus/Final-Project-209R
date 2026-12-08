@@ -54,6 +54,8 @@ a:hover { color: var(--ink); }
   font-size: clamp(2.4rem, 6.4vw, 6.2rem);   /* spans the full page width */
   line-height: .95;
   letter-spacing: -.01em;
+  text-align: center;          /* ← add this */
+  text-wrap: balance;          /* ← and this, so the two lines are even */
 }
 .lede {
   margin: 0;
