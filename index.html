@@ -125,10 +125,10 @@
           <legend>Show on the map</legend>
           <div class="segmented" role="radiogroup">
             <label><input type="radio" name="layer" value="fires" checked><span>Fire perimeters</span></label>
-            <label><input type="radio" name="layer" value="change"><span>Change vs. 2015–17</span></label>
-            <label><input type="radio" name="layer" value="nonrenewal"><span>Not renewed</span></label>
+            <label><input type="radio" name="layer" value="change"><span>Increase</span></label>
+            <label><input type="radio" name="layer" value="nonrenewal"><span>Non-renewals</span></label>
           </div>
-          <p class="hint">Fires from 2015 to the selected year, with that year’s fires brightest.</p>
+          <p class="hint" id="layer-hint">Fires from 2015 to the selected year, with that year’s fires brightest.</p>
         </fieldset>
 
         <div class="control year-control explore-only">
@@ -137,7 +137,7 @@
             <button type="button" id="play" aria-label="Play years 2015 to 2023">▶ Play</button>
             <input type="range" id="year-slider" min="2015" max="2023" step="1" value="2023">
           </div>
-          <p class="hint">Press Play to step through the years on the layer you’ve chosen. “Change” starts at 2018, after its 2015–17 baseline.</p>
+          <p class="hint">Press Play to step through the years on the layer you’ve chosen. “Increase” starts at 2018, after its 2015–17 baseline.</p>
         </div>
 
         <form class="control explore-only" id="zip-form" autocomplete="off">

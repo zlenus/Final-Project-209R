@@ -110,6 +110,12 @@
   // 2015–17 is the baseline for the "change" layer, so change is only shown from 2018 on
   // (comparing 2016 with an average that includes 2016 would be circular).
   const BASELINE_END = 2017;
+  // one-line definition under the layer buttons, so the short button names stay clear
+  const LAYER_HINTS = {
+    fires: "Fires from 2015 to the selected year, with that year’s fires brightest.",
+    nonrenewal: "Share of each ZIP’s policies up for renewal that were not renewed that year.",
+    change: "How far each ZIP’s non-renewal rate rose above its own 2015–17 average. Darker teal = bigger rise."
+  };
   const inBaseline = (layer, year) => layer === "change" && year <= BASELINE_END;
 
   function value(zip, year, layer) {
@@ -162,6 +168,7 @@
     zipPaths.filter(".is-selected").raise();
     drawLegend();
     drawFinding();
+    document.getElementById("layer-hint").textContent = LAYER_HINTS[layer];
     if (state.selected) drawDetail(state.selected);
 
   }
@@ -213,7 +220,7 @@
     lp.append("rect").attr("width", 4).attr("height", 4).attr("fill", "#c2410c").attr("fill-opacity", 0.12);
     lp.append("line").attr("y2", 4).attr("stroke", "#c2410c").attr("stroke-width", 1.2).attr("stroke-opacity", 0.65);
     svgL.append("text").attr("class", "legend-title").attr("y", 13)
-      .text(state.layer === "change" ? `Change in non-renewals vs. 2015–17, ${state.year}` : `Policies not renewed, ${state.year}`);
+      .text(state.layer === "change" ? `Increase in non-renewal rate vs. 2015–17, ${state.year}` : `Share of policies not renewed, ${state.year}`);
     const id = "grad-" + state.layer;
     const grad = svgL.append("defs").append("linearGradient").attr("id", id);
     d3.range(0, 1.01, 0.1).forEach(t => grad.append("stop").attr("offset", t).attr("stop-color", s(d0 + t * (d1 - d0))));
