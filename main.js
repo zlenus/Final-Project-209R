@@ -527,7 +527,9 @@
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
       resetTour();                           // re-sync the map to whichever step is on screen
     }
-    if (scroll) document.querySelector(".view-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+    // Explore opens with its intro paragraph above the tabs in view; the story scrolls to the tabs
+    if (scroll) document.querySelector(view === "explore" ? ".explore-intro" : ".view-tabs")
+      .scrollIntoView({ behavior: "smooth", block: "start" });
   }
   d3.selectAll(".view-tabs [role=tab]").on("click", e => setView(e.currentTarget.dataset.view));
   d3.selectAll(".go-explore").on("click", e => { e.preventDefault(); setView("explore"); });

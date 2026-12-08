@@ -45,27 +45,15 @@ a:hover { color: var(--ink); }
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-.masthead { padding-block: clamp(2rem, 5vw, 3.5rem) 1.5rem; }
-@media (min-width: 1100px) {
-  .masthead {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    align-items: end;
-    padding-bottom: 2rem;
-  }
-  .masthead h1 { margin: 0; }
-}
+.masthead { padding-block: clamp(2rem, 5vw, 3.5rem) 1.75rem; }
 .masthead h1 {
-  margin: 0 0 1rem;
+  margin: 0;
   font-family: var(--sans);
   font-stretch: 68%;
   font-weight: 800;
-  font-size: clamp(2.4rem, 6.2vw, 4.75rem);
+  font-size: clamp(2.4rem, 6.4vw, 6.2rem);   /* spans the full page width */
   line-height: .95;
   letter-spacing: -.01em;
-  max-width: 20ch;
-  text-wrap: balance;
 }
 .lede {
   margin: 0;
@@ -457,3 +445,12 @@ body[data-view="explore"] .story-only { display: none !important; }
   .ia-fire.is-burning, .ia-fire.is-burning .ia-flame, .intro-anim.is-shake { animation: none !important; }
   .ia-stamp.is-in { animation: none; opacity: 1; transform: rotate(-9deg); }
 }
+
+/* ---------- Explore tab: short orientation paragraph in place of the story intro ---------- */
+.explore-intro {
+  max-width: var(--page);
+  margin: 0 auto 1.75rem;
+  padding-inline: var(--gutter);
+  scroll-margin-top: 1rem;
+}
+.explore-intro .lede { max-width: 60rem; border-left: 3px solid var(--plum); padding-left: 1rem; }
